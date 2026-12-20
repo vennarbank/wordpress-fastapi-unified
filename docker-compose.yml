@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: wp_unified
+      POSTGRES_USER: wp
+      POSTGRES_PASSWORD: wp_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wp -d wp_unified"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  unified-api:
+    build: .
+    ports:
+      - "18080:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://wp:wp_password@postgres:5432/wp_unified
+      JWT_SECRET: local-parity-test-secret-32chars-min
+      WP_HOME_URL: http://localhost:18080
+      PORT: "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    profiles: ["parity"]
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wp
+      MYSQL_PASSWORD: wp_password
+      MYSQL_ROOT_PASSWORD: wp_root_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uwp", "-pwp_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.2-apache
+    profiles: ["parity"]
+    ports:
+      - "18081:80"
+    environment:
+      WORDPRESS_DB_HOST: mysql:3306
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp_password
+      WORDPRESS_DB_NAME: wordpress
+    depends_on:
+      mysql:
+        condition: service_healthy
