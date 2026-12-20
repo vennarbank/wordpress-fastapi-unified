@@ -118,7 +118,13 @@ def list_posts(
 @router.post("/posts", status_code=201)
 def create_post(
     body: PostCreate,
-    principal: AuthPrincipal = Depends(require_capability("edit_posts")),
+    principal: AuthPrincipal = Depends(
+        require_capability(
+            "edit_posts",
+            unauth_code="rest_cannot_create",
+            unauth_message="Sorry, you are not allowed to create posts as this user.",
+        )
+    ),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     slug = body.slug or re.sub(r"[^a-z0-9-]+", "-", body.title.lower()).strip("-") or "post"
@@ -156,7 +162,13 @@ def get_post(
 def update_post(
     post_id: int,
     body: PostUpdate,
-    principal: AuthPrincipal = Depends(require_capability("edit_posts")),
+    principal: AuthPrincipal = Depends(
+        require_capability(
+            "edit_posts",
+            unauth_code="rest_cannot_create",
+            unauth_message="Sorry, you are not allowed to create posts as this user.",
+        )
+    ),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     post = db.execute(select(WPPost).where(WPPost.id == post_id, WPPost.post_type == "post")).scalar_one_or_none()

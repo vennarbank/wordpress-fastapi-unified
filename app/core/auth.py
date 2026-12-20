@@ -193,8 +193,15 @@ def require_principal(
     return principal
 
 
-def require_capability(capability: str):
-    def _dep(principal: AuthPrincipal = Depends(require_principal)) -> AuthPrincipal:
+def require_capability(
+    capability: str,
+    *,
+    unauth_code: str = "rest_not_logged_in",
+    unauth_message: str = "You are not currently logged in.",
+):
+    def _dep(principal: AuthPrincipal | None = Depends(get_optional_principal)) -> AuthPrincipal:
+        if principal is None:
+            raise WPError(unauth_code, unauth_message, status=401)
         if not principal.has_cap(capability):
             raise WPError(
                 "rest_forbidden",
