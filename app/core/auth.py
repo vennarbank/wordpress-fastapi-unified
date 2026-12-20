@@ -28,7 +28,10 @@ ROLE_CAPABILITIES: dict[str, set[str]] = {
         "moderate_comments",
         "edit_theme_options",
         "list_users",
+        "create_users",
         "edit_users",
+        "delete_users",
+        "promote_users",
         "upload_files",
     },
     "editor": {

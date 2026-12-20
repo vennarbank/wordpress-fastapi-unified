@@ -106,10 +106,10 @@ def test_jwt_bearer_and_wp_cookie_nonce_auth() -> None:
         assert me_cookie.status_code == 200
         assert me_cookie.json()["auth_method"] == "cookie"
 
-        # Mutating POST with cookie and NO nonce MUST fail closed (403 rest_cookie_invalid_nonce)
+        # Mutating POST with cookie and NO nonce MUST fail closed (401 unauthenticated, matching WordPress)
         mut_no_nonce = client.post("/wp-json/wp/v2/parity/echo-mutation")
-        assert mut_no_nonce.status_code == 403
-        assert mut_no_nonce.json()["code"] == "rest_cookie_invalid_nonce"
+        assert mut_no_nonce.status_code == 401
+        assert mut_no_nonce.json()["code"] == "rest_not_logged_in"
 
         # Mutating POST with cookie + valid X-WP-Nonce succeeds
         mut_ok = client.post("/wp-json/wp/v2/parity/echo-mutation", headers={"X-WP-Nonce": nonce})

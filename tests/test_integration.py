@@ -90,6 +90,6 @@ def test_all_four_modules_unified_end_to_end() -> None:
         login = client.post("/wp-login.php", data={"log": "admin", "pwd": "AdminPass123!"})
         assert login.status_code == 200
         nonce = login.json()["wp_rest_nonce"]
-        assert client.post("/wp-json/wp/v2/posts", json={"title": "No Nonce"}).status_code == 403
+        assert client.post("/wp-json/wp/v2/posts", json={"title": "No Nonce"}).status_code == 401
         assert client.post("/wp-json/wp/v2/posts", json={"title": "With Nonce", "status": "publish"}, headers={"X-WP-Nonce": nonce}).status_code == 201
         assert client.delete(f"/wp-json/wp/v2/posts/{post_id}?force=true", headers=hdr).json()["deleted"] is True

@@ -21,6 +21,7 @@ from app.core.models import WPUser, WPUserMeta
 from app.modules.blocks.router import router as blocks_router
 from app.modules.customize.router import router as customize_router
 from app.modules.rest_api.router import router as rest_api_router
+from app.modules.users.router import router as users_router
 from app.modules.widgets.router import router as widgets_router
 
 
@@ -37,6 +38,7 @@ app = FastAPI(
 )
 register_wp_error_handlers(app)
 app.include_router(rest_api_router)
+app.include_router(users_router)
 app.include_router(widgets_router)
 app.include_router(customize_router)
 app.include_router(blocks_router)

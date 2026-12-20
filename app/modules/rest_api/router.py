@@ -310,15 +310,6 @@ def create_comment(
     }
 
 
-@router.get("/users")
-def list_users(
-    _principal: AuthPrincipal = Depends(require_capability("list_users")),
-    db: Session = Depends(get_db),
-) -> list[dict[str, Any]]:
-    rows = db.execute(select(WPUser).order_by(WPUser.id.asc())).scalars().all()
-    return [{"id": u.id, "username": u.user_login, "name": u.display_name, "email": u.user_email} for u in rows]
-
-
 @router.get("/options")
 def list_options(
     _principal: AuthPrincipal = Depends(require_capability("manage_options")),
