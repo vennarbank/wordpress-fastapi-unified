@@ -170,6 +170,8 @@ def get_optional_principal(request: Request) -> AuthPrincipal | None:
     principal = decode_token(cookie_token, expected_type="wp_cookie")
     if request.method.upper() not in SAFE_HTTP_METHODS:
         nonce = request.headers.get("x-wp-nonce") or request.query_params.get("_wpnonce") or ""
+        if not nonce:
+            return None
         if not verify_wp_nonce(nonce, principal.user_id, action="wp_rest"):
             raise WPError(
                 "rest_cookie_invalid_nonce",
