@@ -17,6 +17,7 @@ from app.core.auth import (
 from app.core.config import get_settings
 from app.core.db import get_db, init_db
 from app.core.errors import WPError, register_wp_error_handlers
+from app.core.hardening import RateLimitAndAuditMiddleware
 from app.core.models import WPUser, WPUserMeta
 from app.modules.blocks.router import router as blocks_router
 from app.modules.customize.router import router as customize_router
@@ -24,7 +25,11 @@ from app.modules.media.router import router as media_router
 from app.modules.menus.router import router as menus_router
 from app.modules.pages.router import router as pages_router
 from app.modules.rest_api.router import router as rest_api_router
+from app.modules.runtime.router import router as runtime_router
+from app.modules.search.router import router as search_router
+from app.modules.settings.router import router as settings_router
 from app.modules.taxonomies.router import router as taxonomies_router
+from app.modules.themes.router import router as themes_router
 from app.modules.users.router import router as users_router
 from app.modules.widgets.router import router as widgets_router
 
@@ -41,12 +46,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 register_wp_error_handlers(app)
+app.add_middleware(RateLimitAndAuditMiddleware)
 app.include_router(rest_api_router)
 app.include_router(users_router)
 app.include_router(media_router)
 app.include_router(taxonomies_router)
 app.include_router(pages_router)
 app.include_router(menus_router)
+app.include_router(settings_router)
+app.include_router(search_router)
+app.include_router(themes_router)
+app.include_router(runtime_router)
 app.include_router(widgets_router)
 app.include_router(customize_router)
 app.include_router(blocks_router)
